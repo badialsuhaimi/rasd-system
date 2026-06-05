@@ -5,177 +5,165 @@ import random
 from core.detector import ThreatDetector
 from core.database import AlertLog
 
-# 1. إعدادات الصفحة والألوان العامة (مستوحاة من الواجهة المرفقة)
+# 1. إعدادات الصفحة والهوية البصرية الأمنية
 st.set_page_config(
-    page_title="منصة المراقبة الموحدة | رصد",
+    page_title="رصد | مركز إدارة التهديدات السيبرانية",
     layout="wide",
     initial_sidebar_state="expanded"
 )
 
-# تخصيص الألوان وتقوية تباين الأرقام لتبدو واضحة جداً باللون الأسود الداكن
+# تعزيز التباين والألوان (الخلفية رمادية خفيفة، النصوص والعدادات واضحة جداً بالأسود والداكن)
 st.markdown("""
     <style>
-        .main { background-color: #f8f9fa; }
-        h1, h2, h3 { color: #0f5132; }
+        .main { background-color: #f4f6f9; }
+        h1, h2, h3 { color: #0f5132; font-weight: bold; }
         
-        /* تنسيق البطاقات الأربعة واستهداف الأرقام والنصوص بداخلها */
+        /* تحسين مظهر البطاقات الرقمية لزيادة وضوح الأرقام */
         div[data-testid="stMetric"] { 
             background-color: #ffffff !important; 
-            padding: 15px; 
-            border-radius: 10px; 
-            border: 1px solid #e0e0e0; 
+            padding: 20px; 
+            border-radius: 12px; 
+            border: 1px solid #dee2e6;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
         }
-        /* تحويل لون الرقم (Value) إلى الأسود الداكن وعريض */
         div[data-testid="stMetricValue"] { 
             color: #111111 !important; 
-            font-weight: bold !important;
+            font-weight: 800 !important;
+            font-size: 2rem !important;
         }
-        /* تحويل لون اسم المؤشر (Label) إلى لون داكن واضح */
         div[data-testid="stMetricLabel"] { 
-            color: #333333 !important; 
-            font-weight: 500 !important;
+            color: #212529 !important; 
+            font-weight: 600 !important;
+            font-size: 1rem !important;
         }
-        
-        div[data-testid="stSidebar"] { background-color: #f1f3f5; }
+        div[data-testid="stSidebar"] { background-color: #ffffff; border-right: 1px solid #dee2e6; }
     </style>
-""", unsafe_allow_html=True)
+""", unsafe_allow_check=True)
 
-# تهيئة محركات النظام
+# تهيئة محركات نظام رصد
 detector = ThreatDetector()
 db = AlertLog()
 
-# 2. قاعدة بيانات المناطق الإدارية الـ 13 وتوزيع الكاميرات الافتراضي (مطابق للصورة)
-REGIONS_DATA = {
-    "منطقة الرياض": {"cameras": 287, "provinces": 4, "status": "Warning", "alerts": 3},
-    "المنطقة الشرقية": {"cameras": 224, "provinces": 3, "status": "Critical", "alerts": 5},
-    "منطقة مكة المكرمة": {"cameras": 198, "provinces": 3, "status": "Warning", "alerts": 2},
-    "منطقة المدينة المنورة": {"cameras": 142, "provinces": 3, "status": "Healthy", "alerts": 0},
-    "منطقة القصيم": {"cameras": 118, "provinces": 3, "status": "Warning", "alerts": 4},
-    "منطقة حائل": {"cameras": 86, "provinces": 2, "status": "Healthy", "alerts": 0},
-    "منطقة تبوك": {"cameras": 95, "provinces": 3, "status": "Healthy", "alerts": 1},
-    "منطقة الحدود الشمالية": {"cameras": 62, "provinces": 2, "status": "Healthy", "alerts": 0},
-    "منطقة الجوف": {"cameras": 72, "provinces": 2, "status": "Warning", "alerts": 2},
-    "منطقة نجران": {"cameras": 78, "provinces": 2, "status": "Healthy", "alerts": 1},
-    "منطقة جازان": {"cameras": 89, "provinces": 3, "status": "Critical", "alerts": 6},
-    "منطقة عسير": {"cameras": 118, "provinces": 3, "status": "Healthy", "alerts": 1},
-    "منطقة الباحة": {"cameras": 78, "provinces": 2, "status": "Healthy", "alerts": 0}
-}
+# محاكاة حالة اتصال الكاميرات الفورية في المنظمة
+TOTAL_CAMERAS = 150
+disconnected_cameras = random.randint(3, 7)  # الكاميرات المتعطلة حالياً
+connected_cameras = TOTAL_CAMERAS - disconnected_cameras  # الكاميرات المتصلة بنجاح
 
-## --- القائمة الجانبية (Sidebar): التحكم وفلترة المناطق ---
-st.sidebar.title("📌 المناطق الإدارية")
-st.sidebar.caption("المملكة العربية السعودية — 13 منطقة")
+## --- 👈 القائمة الجانبية (Sidebar) في اليسار: حالة الاتصال والتحكم ---
+st.sidebar.markdown("## 📊 حالة شبكة الكاميرات")
+st.sidebar.caption("مؤشرات الاتصال الفوري للأجهزة (IoT Connectivity)")
 st.sidebar.write("---")
 
-# تفعيل أو تعطيل التحديث الفوري
-monitoring_active = st.sidebar.toggle("تفعيل التحديث الفوري للنظام", value=True)
-scan_interval = st.sidebar.slider("معدل التحديث (ثواني)", 1, 10, 5)
+# عرض ميزات وعدد الكاميرات في اليسار بشكل واضح جداً
+st.sidebar.metric(label="📹 إجمالي كاميرات المنظمة", value=TOTAL_CAMERAS)
+st.sidebar.metric(label="🟢 الكاميرات المتصلة حالياً", value=connected_cameras, delta="Online")
+st.sidebar.metric(label="🔴 الكاميرات المتعطلة / المفصولة", value=disconnected_cameras, delta="- التمّس الحظر", delta_color="inverse")
 
 st.sidebar.write("---")
-st.sidebar.markdown("**📊 فحص الحالة السريعة:**")
+st.sidebar.markdown("### ⚙️ إعدادات الرصد اللحظي")
+monitoring_active = st.sidebar.toggle("تفعيل الفحص الفوري للتهديدات", value=True)
+scan_interval = st.sidebar.slider("معدل تحديث تدفق البيانات (ثواني)", 1, 10, 3)
 
-# عرض قائمة جانبية ذكية ملونة حسب حالة المنطقة الإدارية
-for region, info in REGIONS_DATA.items():
-    if info["status"] == "Critical":
-        icon = "🔴"
-    elif info["status"] == "Warning":
-        icon = "🟠"
-    else:
-        icon = "🟢"
-    st.sidebar.text(f"{icon} {region} ({info['cameras']} كاميرا)")
+# فلترة سجل الهجمات حسب الخطورة
+severity_filter = st.sidebar.multiselect(
+    "تصفية الهجمات حسب الخطورة", 
+    options=["Low", "Medium", "High", "Critical"], 
+    default=["Low", "Medium", "High", "Critical"]
+)
 
 
-## --- لوحة التحكم الرئيسية (Main Dashboard) ---
+## --- 🖥️ لوحة التحكم الرئيسية (Real-Time Threat Detection Dashboard) ---
 
-# الهيدر الرئيسي للمنصة (حسب رغبتك)
-st.title("🟢 منصة المراقبة الموحدة")
-st.markdown("### **رصد - نظام مركزي لمراقبة حالة الكاميرات واكتشاف التهديدات**")
-st.caption("نظام ذكي متكامل لإدارة وتحليل الأجهزة الأمنية ونقاط الـ IoT في كافة المحافظات")
+st.title("🛡️ مركز رصد التهديدات السيبرانية (SOC)")
+st.markdown("### **نظام مركزي للتحليل الفوري وكشف الهجمات اللحظية على كاميرات المراقبة**")
+st.caption("مراقبة أمنية مستمرة مدعومة بنماذج التعلم الآلي لتأمين نقاط الـ IoT داخل المنظمة")
 st.write("---")
 
-# آلية التحديث المستمر دون تجميد
+# آلية تشغيل التحديث التلقائي المستقر
 if monitoring_active:
     time.sleep(0.1)
     st.fragment(lambda: None)()
 
-# فحص عشوائي لحظي لمحاكاة تدفق البيانات الفوري للتهديدات
-current_detected_alerts = random.randint(15, 30)
-active_connections = random.randint(1200, 1260)
-connection_rate = round((active_connections / 1847) * 100, 1)
+# فحص فوري ومحاكاة التهديدات الحالية اللحظية
+current_alerts = []
+CAM_TEST_LIST = ["CAM-01", "CAM-02", "CAM-03", "CAM-04", "CAM-05", "CAM-06"]
 
-# 3. قسم المؤشرات العلوية الأربعة الرئيسي (نفس تصميم المربعات بالصورة)
+if monitoring_active:
+    for cam in CAM_TEST_LIST:
+        result = detector.analyze_stream(cam)
+        if result["status"] == "Threat Detected":
+            db.log_alert(result)
+            current_alerts.append(result)
+
+# جلب السجلات وتصفيتها
+df_logs = db.get_logs()
+filtered_logs = df_logs[df_logs["Severity"].isin(severity_filter)] if not df_logs.empty else df_logs
+
+total_attacks_recorded = len(df_logs)
+critical_attacks = len(df_logs[df_logs["Severity"] == "Critical"]) if total_attacks_recorded > 0 else 0
+
+# مؤشرات التهديدات العلوية الرئيسية (واضحة، سوداء، ومباشرة)
 kpi_cols = st.columns(4)
-
 with kpi_cols[0]:
-    st.metric(label="📊 إجمالي الكاميرات", value="1,847", delta="13 منطقة - 85 محافظة")
-
+    st.metric(label="🚨 الهجمات النشطة الآن", value=len(current_alerts), delta="فحص لحظي تلقائي")
 with kpi_cols[1]:
-    st.metric(label="⚡ نشطة الآن", value=f"{active_connections:,}", delta=f"{connection_rate}% معدل الاتصال")
-
+    st.metric(label="🔥 إجمالي التهديدات المرصودة", value=f"{total_attacks_recorded:,}")
 with kpi_cols[2]:
-    st.metric(label="🏢 فروع مغطاة", value="184", delta="في 85 محافظة")
-
+    st.metric(label="❌ اختراقات حرجة (Critical)", value=critical_attacks, delta="تتطلب استجابة فورية", delta_color="inverse")
 with kpi_cols[3]:
-    st.metric(label="🚨 تنبيهات اليوم", value=f"{current_detected_alerts}", delta="حالات تحتاج تدخلاً", delta_color="inverse")
-
-
-st.write("---")
-
-# 4. محاكاة خريطة توزيع النقاط الجغرافية (توليد خريطة هيكلية بسيطة للمناطق)
-st.subheader("🗺️ التوزيع الجغرافي وخريطة المعطيات")
-map_data = pd.DataFrame(
-    # إحداثيات تقريبية للمناطق الإدارية في المملكة للعرض المرئي
-    [[24.7136, 46.6753], [26.4207, 50.0888], [21.3891, 39.8579], [24.5246, 39.5692], [26.3260, 43.9750]],
-    columns=['lat', 'lon']
-)
-st.map(map_data, size=20, use_container_width=True)
-
+    st.metric(label="🔒 مستوى أمن الشبكة", value="94.2%", delta="مستقر")
 
 st.write("---")
 
-# 5. شبكة عرض بطاقات المناطق الإدارية (تحديد كل المناطق وفلترتها)
-st.subheader("🏢 المصفوفة الرقابية للمناطق الإدارية")
+# 🖥️ قسم مصفوفة الهجمات اللحظية للكاميرات (Real-Time Attack Vector View)
+st.subheader("⚡ حالة التهديدات الفورية لكاميرات المنظمة (Real-Time Vector)")
 
-# تقسيم العرض إلى 3 أعمدة متناسقة لعرض الـ 13 منطقة كاملة
+# عرض الكاميرات الستة الأساسية التي تتعرض للفحص ومحاكاة الهجمات عليها
 grid_cols = st.columns(3)
-region_list = list(REGIONS_DATA.keys())
 
-for idx, region in enumerate(region_list):
+# عناوين IP وعناوين افتراضية لمواقع الكاميرات بالمنظمة
+CAM_META = {
+    "CAM-01": {"ip": "192.168.10.21", "loc": "البوابة الرئيسية"},
+    "CAM-02": {"ip": "192.168.10.22", "loc": "مبنى الإدارة - الدور 1"},
+    "CAM-03": {"ip": "192.168.10.23", "loc": "مركز البيانات (Data Center)"},
+    "CAM-04": {"ip": "192.168.10.24", "loc": "مستودع المنظمة الخارجي"},
+    "CAM-05": {"ip": "192.168.10.25", "loc": "مواقف السيارات الشرقية"},
+    "CAM-06": {"ip": "192.168.10.26", "loc": "صالة الاستقبال الرئيسية"}
+}
+
+for idx, cam in enumerate(CAM_TEST_LIST):
     col = grid_cols[idx % 3]
-    info = REGIONS_DATA[region]
+    meta = CAM_META[cam]
+    
+    # التحقق مما إذا كانت الكاميرا تواجه هجوماً نشطاً في هذه الثانية
+    cam_attack = next((a for a in current_alerts if a["camera_id"] == cam), None)
     
     with col.container(border=True):
-        # تلوين وتنسيق البطاقة حسب الحالة المعطاة في الصورة
-        if info["status"] == "Critical":
-            st.error(f"🚨 {region}")
-            st.markdown(f"**عدد الكاميرات:** `{info['cameras']}` | **المحافظات:** {info['provinces']}")
-            st.markdown(f"⚠️ **حالة الأمن:** تم رصد `{info['alerts']}` تهديدات نشطة حرجة!")
-        elif info["status"] == "Warning":
-            st.warning(f"⚠️ {region}")
-            st.markdown(f"**عدد الكاميرات:** `{info['cameras']}` | **المحافظات:** {info['provinces']}")
-            st.markdown(f"🟠 **حالة الأمن:** هناك `{info['alerts']}` تنبيهات خفيفة قيد المعالجة")
+        if cam_attack:
+            # بطاقة الهجوم (حمراء) تركز على تفاصيل الاختراق
+            st.error(f"🚨 هجوم نشط: {cam} ({meta['loc']})")
+            st.markdown(f"🌐 **IP Address:** `{meta['ip']}`")
+            st.markdown(f"💥 **نوع الهجوم:** `{cam_attack['threat_type']}`")
+            st.markdown(f"🔺 **مستوى الخطورة:** :red[{cam_attack['severity']}]")
         else:
-            st.success(f"🟢 {region}")
-            st.markdown(f"**عدد الكاميرات:** `{info['cameras']}` | **المحافظات:** {info['provinces']}")
-            st.markdown("✅ **حالة الأمن:** مستقرة تماماً ولا توجد أي مؤشرات اختراق")
+            # بطاقة الحالة الآمنة (خضراء)
+            st.success(f"🟢 آمنة ومستقرة: {cam}")
+            st.caption(f"🌐 IP: `{meta['ip']}` | الموقع: {meta['loc']}")
+            st.markdown("🔒 **حالة حركة البيانات:** طبيعية (تدفق فيديو آمن)")
 
 st.write("---")
 
-# 6. جدول السجلات والتحليل الجنائي المتكامل للتهديدات بالأسفل
-st.subheader("📋 تفاصيل التنبيهات وسجلات الاستجابة للحوادث")
-df_logs = db.get_logs()
-
-if not df_logs.empty:
-    st.dataframe(df_logs.sort_values(by="Timestamp", ascending=False), use_container_width=True)
+# 📋 سجل الاستجابة للحوادث السيبرانية المحدث لحظياً (Incident Response Log)
+st.subheader("📋 سجل الحوادث الرقمية والتهديدات المكتشفة (Incident Log)")
+if not filtered_logs.empty:
+    st.dataframe(
+        filtered_logs.sort_values(by="Timestamp", ascending=False), 
+        use_container_width=True
+    )
 else:
-    # بيانات محاكاة في حال كان الملف فارغاً لأول مرة
-    mock_data = pd.DataFrame([
-        {"الوقت": "12:58:46", "المنطقة": "المنطقة الشرقية", "الحدث": "DDoS Anomaly Flow", "مستوى الخطورة": "Critical"},
-        {"الوقت": "12:56:21", "المنطقة": "منطقة جازان", "الحدث": "Firmware Tampering Detect", "مستوى الخطورة": "Critical"},
-        {"الوقت": "12:54:10", "المنطقة": "منطقة الرياض", "الحدث": "Brute-Force Attempt", "مستوى الخطورة": "Medium"}
-    ])
-    st.dataframe(mock_data, use_container_width=True)
+    st.info("لا توجد تهديدات نشطة تم رصدها بناءً على خيارات التصفية الحالية.")
 
-# حلقة التحديث الزمني المستقر
+# حلقة التحديث الزمني لإعادة تشغيل الفحص في الوقت الفعلي
 if monitoring_active:
     time.sleep(scan_interval)
     st.rerun()

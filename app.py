@@ -12,12 +12,30 @@ st.set_page_config(
     initial_sidebar_state="expanded"
 )
 
-# تخصيص الألوان باستخدام CSS لتقريب المظهر العام للون الأخضر الداكن والأبيض النظيف
+# تخصيص الألوان وتقوية تباين الأرقام لتبدو واضحة جداً باللون الأسود الداكن
 st.markdown("""
     <style>
         .main { background-color: #f8f9fa; }
         h1, h2, h3 { color: #0f5132; }
-        .stMetric { background-color: #ffffff; padding: 15px; border-radius: 10px; border: 1px solid #e0e0e0; }
+        
+        /* تنسيق البطاقات الأربعة واستهداف الأرقام والنصوص بداخلها */
+        div[data-testid="stMetric"] { 
+            background-color: #ffffff !important; 
+            padding: 15px; 
+            border-radius: 10px; 
+            border: 1px solid #e0e0e0; 
+        }
+        /* تحويل لون الرقم (Value) إلى الأسود الداكن وعريض */
+        div[data-testid="stMetricValue"] { 
+            color: #111111 !important; 
+            font-weight: bold !important;
+        }
+        /* تحويل لون اسم المؤشر (Label) إلى لون داكن واضح */
+        div[data-testid="stMetricLabel"] { 
+            color: #333333 !important; 
+            font-weight: 500 !important;
+        }
+        
         div[data-testid="stSidebar"] { background-color: #f1f3f5; }
     </style>
 """, unsafe_allow_html=True)

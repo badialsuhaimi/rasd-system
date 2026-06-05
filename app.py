@@ -38,7 +38,7 @@ st.markdown("""
         }
         div[data-testid="stSidebar"] { background-color: #ffffff; border-right: 1px solid #dee2e6; }
     </style>
-""", unsafe_allow_check=True)
+""", unsafe_allow_html=True) # تم تصحيح السطر هنا بقبول الـ HTML بنجax
 
 # تهيئة محركات نظام رصد
 detector = ThreatDetector()
